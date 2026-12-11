@@ -7,7 +7,13 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(SFML 3 REQUIRED COMPONENTS Graphics Window System)
 
-add_executable(Game-kyrsach main.cpp)
+file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
+)
+
+add_executable(Game-kyrsach main.cpp ${SOURCES})
+
+target_include_directories(Game-kyrsach PRIVATE include)
 
 target_link_libraries(Game-kyrsach PRIVATE
     SFML::Graphics
