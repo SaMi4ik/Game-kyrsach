@@ -1,0 +1,201 @@
+
+#include <SFML/Graphics.hpp>
+#include "physics/Player.h"
+#include "physics/Platform.h"
+#include "game/Level.h"
+#include "physics/Trap.h"
+#include "physics/Pit.h"
+#include <string>
+
+// Временные данные для тестирования
+Player* testPlayer = nullptr;
+sf::Vector2f spawnPosition{100.f, 490.f};
+
+// Временная реализация получения урона
+void Level::damagePlayer() {
+    if (testPlayer == nullptr) {
+        return;
+    }
+
+    testPlayer->loseLife();
+
+    if (testPlayer->isAlive()) {
+        testPlayer->respawn(spawnPosition);
+    }
+    else {
+        testPlayer->reset(spawnPosition);
+    }
+}
+
+int main() {
+    sf::RenderWindow window(
+        sf::VideoMode({800, 600}),
+        "Game Kursach - Physics Test"
+    );
+
+    window.setFramerateLimit(60);
+    window.setKeyRepeatEnabled(false);
+
+    // Создание персонажа
+    Player player(spawnPosition, {40.f, 60.f});
+
+    testPlayer = &player;
+
+    Level level;
+
+    // Создание платформ
+    Platform platforms[] = {
+        Platform({0.f, 550.f}, {350.f, 50.f}),
+        Platform({480.f, 550.f}, {320.f, 50.f}),
+        Platform({250.f, 450.f}, {200.f, 20.f}),
+        Platform({500.f, 350.f}, {200.f, 20.f})
+    };
+
+    // Создание шипов
+    Trap trap({180.f, 520.f}, {90.f, 30.f});
+
+    // Создание пропасти
+    Pit pit({350.f, 580.f}, {130.f, 100.f});
+
+    sf::Clock clock;
+
+    // Основной игровой цикл
+    while (window.isOpen()) {
+        float deltaTime = clock.restart().asSeconds();
+
+        if (deltaTime > 0.02f) {
+            deltaTime = 0.02f;
+        }
+
+        // Обработка событий
+        while (const auto event = window.pollEvent()) {
+            if (event->is<sf::Event::Closed>()) {
+                window.close();
+            }
+
+            if (const auto* key = event->getIf<sf::Event::KeyPressed>()) {
+                if (key->code == sf::Keyboard::Key::Space) {
+                    player.jump();
+                }
+            }
+        }
+
+        if (!window.isOpen()) {
+            break;
+        }
+
+        // Управление персонажем
+        float direction = 0.f;
+
+        if (window.hasFocus()) {
+            if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A)) {
+                direction -= 1.f;
+            }
+
+            if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D)) {
+                direction += 1.f;
+            }
+        }
+
+        player.move(direction);
+
+        // Запоминаем положение до перемещения
+        sf::Vector2f oldPosition = player.getPosition();
+
+        // Обновление координат и скорости
+        player.update(deltaTime);
+
+        sf::Vector2f position = player.getPosition();
+        sf::Vector2f velocity = player.getVelocity();
+        sf::Vector2f size = player.getSize();
+
+        // Проверка горизонтальных столкновений
+        player.setPosition({position.x, oldPosition.y});
+
+        for (const Platform& platform : platforms) {
+            if (player.getBounds().findIntersection(platform.getBounds())) {
+
+                if (velocity.x > 0.f) {
+                    position.x = platform.getPosition().x - size.x;
+                }
+                else if (velocity.x < 0.f) {
+                    position.x = platform.getPosition().x
+                               + platform.getSize().x;
+                }
+
+                velocity.x = 0.f;
+                player.setPosition({position.x, oldPosition.y});
+            }
+        }
+
+        // Проверка вертикальных столкновений
+        player.setPosition(position);
+        player.setOnGround(false);
+
+        for (const Platform& platform : platforms) {
+            if (player.getBounds().findIntersection(platform.getBounds())) {
+
+                // Приземление сверху
+                if (velocity.y > 0.f) {
+                    position.y = platform.getPosition().y - size.y;
+                    player.setOnGround(true);
+                }
+
+                // Столкновение с платформой снизу
+                else if (velocity.y < 0.f) {
+                    position.y = platform.getPosition().y
+                               + platform.getSize().y;
+                }
+
+                velocity.y = 0.f;
+                player.setPosition(position);
+            }
+        }
+
+        // Ограничение движения границами окна
+        if (position.x < 0.f) {
+            position.x = 0.f;
+            velocity.x = 0.f;
+        }
+
+        if (position.x + size.x > 800.f) {
+            position.x = 800.f - size.x;
+            velocity.x = 0.f;
+        }
+
+        player.setPosition(position);
+        player.setVelocity(velocity);
+
+        // Проверка столкновения с шипами
+        if (player.getBounds().findIntersection(trap.getBounds())) {
+            trap.interact(player, level);
+        }
+
+        // Проверка падения в пропасть
+        else if (player.getBounds().findIntersection(pit.getBounds())
+                 || player.getPosition().y > 600.f) {
+            pit.interact(player, level);
+        }
+
+        // Отображение количества жизней
+        window.setTitle(
+            "Physics Test - Lives: " +
+            std::to_string(player.getLives())
+        );
+
+        // Отрисовка
+        window.clear(sf::Color::Black);
+
+        for (const Platform& platform : platforms) {
+            platform.draw(window);
+        }
+
+        trap.draw(window);
+        pit.draw(window);
+        player.draw(window);
+
+        window.display();
+    }
+
+    return 0;
+}
