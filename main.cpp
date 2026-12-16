@@ -1,22 +1,18 @@
-#include <SFML/Graphics.hpp>
+#include "game/Game.h"
+
+#include <iostream>
+#include <exception>
 
 int main() {
-    sf::RenderWindow window(
-        sf::VideoMode({800, 600}),
-        "Game Kursach"
-    );
+    try {
+        Game game;
 
-    window.setFramerateLimit(60);
+        game.run();
+    }
+    catch (const std::exception& error) {
+        std::cerr << error.what() << std::endl;
 
-    while (window.isOpen()) {
-        while (const auto event = window.pollEvent()) {
-            if (event->is<sf::Event::Closed>()) {
-                window.close();
-            }
-        }
-
-        window.clear(sf::Color::Black);
-        window.display();
+        return 1;
     }
 
     return 0;

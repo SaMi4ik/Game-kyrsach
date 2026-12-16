@@ -1,14 +1,58 @@
 #pragma once
 
 #include <SFML/Graphics.hpp>
+#include <vector>
+#include <memory>
+#include <string>
+#include <array>
+
 #include "common/Difficulty.h"
+#include "physics/Player.h"
+#include "physics/Platform.h"
+#include "physics/InteractiveObject.h"
+#include "math/MathTask.h"
+#include "math/Timer.h"
+#include "math/LevelRules.h"
 
 class Level {
+private:
+    Player player{{0.f, 0.f}, {40.f, 60.f}};
+
+    std::vector<Platform> platforms;
+    std::vector<std::unique_ptr<InteractiveObject>> interactiveObjects;
+
+    std::unique_ptr<MathTask> mathTask;
+
+    Timer timer;
+    LevelRules levelRules;
+
+    sf::Vector2f spawnPosition{0.f, 0.f};
+
+    int levelNumber = 1;
+    Difficulty difficulty = Difficulty::Normal;
+
+    int collectedCoins = 0;
+    int totalCoins = 0;
+    float timeLimit = 0.f;
+    int stars = 0;
+
+    bool taskSolved = false;
+    bool completed = false;
+    bool mathTaskOpen = false;
+    bool paused = false;
+    bool restartRequested = false;
+
+    void createLevel();
+    void createMathTask();
+    void handleCollisions();
+    void handleInteractions(bool interactionPressed);
+
 public:
     void load(int levelNumber, Difficulty difficulty);
 
     void update(float deltaTime);
     void draw(sf::RenderTarget& target) const;
+    void handleInput(const sf::Event& event);
 
     void restart();
     void pause();
@@ -18,6 +62,12 @@ public:
     void damagePlayer();
     void openMathTask();
     void tryFinish();
+
+    bool submitAnswer(int answer);
+    void closeMathTask();
+
+    std::string getMathQuestion() const;
+    std::array<int, 4> getMathAnswers() const;
 
     int getLevelNumber() const;
     int getLives() const;
