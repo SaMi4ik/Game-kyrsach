@@ -6,6 +6,7 @@
 #include <string>
 #include <array>
 
+#include "common/CharacterType.h"
 #include "common/Difficulty.h"
 #include "physics/Player.h"
 #include "physics/Platform.h"
@@ -49,6 +50,8 @@ private:
 
 public:
     void load(int levelNumber, Difficulty difficulty);
+
+    void setCharacter(CharacterType type);
 
     void update(float deltaTime);
     void draw(sf::RenderTarget& target) const;

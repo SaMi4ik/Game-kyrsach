@@ -30,6 +30,7 @@ public:
 
     void drawMain(sf::RenderTarget& target) const;
     void drawDifficulty(sf::RenderTarget& target) const;
+    void drawCharacterSelection(sf::RenderTarget& target) const;
     void drawPause(sf::RenderTarget& target) const;
     void drawRules(sf::RenderTarget& target) const;
 

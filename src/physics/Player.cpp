@@ -1,4 +1,3 @@
-
 #include "physics/Player.h"
 
 // Конструктор персонажа
@@ -9,7 +8,7 @@ Player::Player(sf::Vector2f position, sf::Vector2f size)
 // Обновление положения персонажа и действие гравитации
 void Player::update(float deltaTime) {
     velocity.y += 980.f * deltaTime;
-    
+
     position.x += velocity.x * deltaTime;
     position.y += velocity.y * deltaTime;
 }
@@ -77,10 +76,34 @@ void Player::reset(sf::Vector2f spawnPosition) {
     respawn(spawnPosition);
 }
 
+// Установка типа персонажа
+void Player::setCharacter(CharacterType type) {
+    characterType = type;
+}
+
+// Получение типа персонажа
+CharacterType Player::getCharacter() const {
+    return characterType;
+}
+
 // Отрисовка персонажа
 void Player::draw(sf::RenderTarget& target) const {
     sf::RectangleShape shape(size);
     shape.setPosition(position);
-    shape.setFillColor(sf::Color::Blue);
+
+    switch (characterType) {
+        case CharacterType::Biker:
+            shape.setFillColor(sf::Color::Blue);
+            break;
+
+        case CharacterType::Punk:
+            shape.setFillColor(sf::Color::Magenta);
+            break;
+
+        case CharacterType::Cyborg:
+            shape.setFillColor(sf::Color::Cyan);
+            break;
+    }
+
     target.draw(shape);
 }

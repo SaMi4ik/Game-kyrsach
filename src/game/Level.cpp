@@ -39,6 +39,10 @@ void Level::load(int levelNumber, Difficulty difficulty) {
     timer.start();
 }
 
+void Level::setCharacter(CharacterType type) {
+    player.setCharacter(type);
+}
+
 // Создание игровых объектов
 void Level::createLevel() {
     spawnPosition = {50.f, 590.f};

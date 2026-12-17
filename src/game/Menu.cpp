@@ -110,6 +110,17 @@ void Menu::drawDifficulty(sf::RenderTarget& target) const {
     );
 }
 
+// Отрисовка экрана выбора персонажа
+void Menu::drawCharacterSelection(sf::RenderTarget& target) const {
+    drawText(target, "SELECT CHARACTER", 48, 390.f, 100.f);
+
+    drawButton(target, "1. Biker", 440.f, 250.f);
+    drawButton(target, "2. Punk", 440.f, 340.f);
+    drawButton(target, "3. Cyborg", 440.f, 430.f);
+
+    drawText(target, "ESC - Back", 20, 580.f, 600.f);
+}
+
 // Меню паузы
 void Menu::drawPause(sf::RenderTarget& target) const {
     drawOverlay(target);
