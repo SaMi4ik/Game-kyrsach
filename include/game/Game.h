@@ -1,15 +1,16 @@
 #pragma once
 
 #include <SFML/Graphics.hpp>
-
 #include "game/Level.h"
 #include "game/Menu.h"
 #include "game/HUD.h"
 #include "common/Difficulty.h"
+#include "common/CharacterType.h"
 
 enum class GameState {
     MainMenu,
     DifficultySelection,
+    CharacterSelection,
     Rules,
     Playing,
     Paused,
@@ -27,6 +28,7 @@ private:
 
     GameState state = GameState::MainMenu;
     Difficulty difficulty = Difficulty::Normal;
+    CharacterType characterType = CharacterType::Biker;
 
     int currentLevel = 1;
 
@@ -42,6 +44,5 @@ private:
 
 public:
     Game();
-
     void run();
 };
