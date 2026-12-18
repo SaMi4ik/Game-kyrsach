@@ -36,11 +36,33 @@ void Level::load(int levelNumber, Difficulty difficulty) {
 
     player.reset(spawnPosition);
 
+    loadBackground();
+
     timer.start();
 }
 
 void Level::setCharacter(CharacterType type) {
     player.setCharacter(type);
+}
+void Level::loadBackground() {
+    if (backgroundLoaded) {
+        return;
+    }
+
+    backgroundLoaded =
+        backgroundTextures[0].loadFromFile(
+            "assets/textures/backgrounds/city1/far-buildings.png"
+        ) &&
+        backgroundTextures[1].loadFromFile(
+            "assets/textures/backgrounds/city1/back-buildings.png"
+        ) &&
+        backgroundTextures[2].loadFromFile(
+            "assets/textures/backgrounds/city1/foreground.png"
+        );
+
+    for (auto& texture : backgroundTextures) {
+        texture.setSmooth(false);
+    }
 }
 
 // Создание игровых объектов
@@ -559,14 +581,20 @@ void Level::handleInput(const sf::Event& event) {
 
 // Отрисовка уровня
 void Level::draw(sf::RenderTarget& target) const {
+    // Отрисовка заднего фона
+    drawBackground(target);
+
+    // Отрисовка платформ
     for (const Platform& platform : platforms) {
         platform.draw(target);
     }
 
+    // Отрисовка интерактивных объектов
     for (const auto& object : interactiveObjects) {
         object->draw(target);
     }
 
+    // Отрисовка персонажа
     player.draw(target);
 }
 
@@ -713,4 +741,27 @@ bool Level::isCompleted() const {
 
 bool Level::isMathTaskOpen() const {
     return mathTaskOpen;
+}
+void Level::drawBackground(sf::RenderTarget& target) const {
+    if (!backgroundLoaded) {
+        return;
+    }
+
+    for (const auto& texture : backgroundTextures) {
+        sf::Sprite sprite(texture);
+
+        sf::Vector2u textureSize = texture.getSize();
+
+        float scale = static_cast<float>(Config::WINDOW_WIDTH)
+                    / textureSize.x;
+
+        sprite.setScale({scale, scale});
+
+        sprite.setPosition({
+            0.f,
+            650.f - textureSize.y * scale
+        });
+
+        target.draw(sprite);
+    }
 }

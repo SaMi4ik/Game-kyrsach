@@ -18,6 +18,12 @@
 class Level {
 private:
     Player player{{0.f, 0.f}, {40.f, 60.f}};
+    // Текстуры заднего фона
+    std::array<sf::Texture, 3> backgroundTextures;
+    bool backgroundLoaded = false;
+
+    void loadBackground();
+    void drawBackground(sf::RenderTarget& target) const;
 
     std::vector<Platform> platforms;
     std::vector<std::unique_ptr<InteractiveObject>> interactiveObjects;
