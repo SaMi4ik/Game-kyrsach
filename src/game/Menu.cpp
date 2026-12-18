@@ -5,7 +5,7 @@
 
 // Загрузка шрифта
 Menu::Menu() {
-    if (!font.openFromFile("assets/fonts/arial.ttf")) {
+    if (!font.openFromFile("assets/fonts/LiberationSans-Regular.ttf")) {
         throw std::runtime_error("Failed to load font");
     }
 }
