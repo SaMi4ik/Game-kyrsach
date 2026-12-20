@@ -69,3 +69,5 @@ Testing/
 build/
 .vscode/
 assets/fonts/arial.ttf
+/assets/textures/ui/
+/assets/textures/player/
