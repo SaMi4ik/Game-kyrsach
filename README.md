@@ -319,3 +319,123 @@ git config --global --list
 После этого переключаемся на свою ветку и проверяем сборку программы.
 
 ---
+## Установка дополнительных графических ресурсов
+
+В игре используются графические ресурсы в стиле Cyberpunk.
+Некоторые текстуры CraftPix не распространяются вместе
+с исходным кодом и устанавливаются отдельно.
+
+### 1. Персонажи
+
+Скачать набор Free 3 Cyberpunk Characters Pixel Art:
+
+https://craftpix.net/freebies/free-3-cyberpunk-characters-pixel-art/
+
+Распаковать архив и скопировать PNG-файлы анимаций
+idle, run и jump для каждого персонажа.
+
+Структура папок:
+
+```text
+assets/textures/player/
+├── biker/
+│   ├── idle.png
+│   ├── run.png
+│   └── jump.png
+├── punk/
+│   ├── idle.png
+│   ├── run.png
+│   └── jump.png
+└── cyborg/
+    ├── idle.png
+    ├── run.png
+    └── jump.png
+```
+
+Например, Biker_idle.png необходимо переименовать
+в idle.png и поместить в папку biker.
+
+### 2. Графический интерфейс
+
+Скачать набор Free GUI for Cyberpunk Pixel Art:
+
+https://craftpix.net/freebies/free-gui-for-cyberpunk-pixel-art/
+
+Создать следующую структуру папок:
+
+```text
+assets/textures/ui/
+├── buttons/
+├── frames/
+├── bars/
+└── icons/
+```
+
+Из папки 6 Buttons скопировать в buttons:
+
+- Button_05.png
+- Button_06.png
+- Button_08.png
+
+Из папки 1 Frames скопировать в frames:
+
+- Frame_46.png
+- Frame_47.png
+- Frame_48.png
+- Frame_55.png
+- Frame_56.png
+- Frame_57.png
+- Frame_64.png
+- Frame_65.png
+- Frame_66.png
+
+Из папки 2 Bars скопировать в bars:
+
+- HealthBar1.png — HealthBar8.png
+- EnergyBar1.png — EnergyBar8.png
+
+Из папки 3 Icons/Icons скопировать в icons:
+
+- Icon_09.png
+- Icon_10.png
+- Icon_23.png
+
+Названия файлов должны точно соответствовать указанным.
+
+### 3. Сборка и запуск
+
+Для сборки проекта используются C++, CMake и SFML 3.
+
+После настройки среды разработки выполнить
+в терминале из корневой папки проекта:
+
+```powershell
+cmake --build build
+.\build\Game-kyrsach.exe
+```
+
+### 4. Управление
+
+| Клавиши | Действие |
+|---|---|
+| A / D или стрелки | Перемещение |
+| Space / W / Up | Прыжок |
+| E | Взаимодействие с объектами |
+| ESC | Пауза или возврат |
+| 1–3 | Выбор пункта меню |
+| 1–4 | Выбор ответа на математическое задание |
+
+### 5. Использованные графические ресурсы
+
+- Ansimuz — Cyberpunk Street.
+- Ansimuz — Warped City.
+- CraftPix — Free 3 Cyberpunk Characters Pixel Art.
+- CraftPix — Free GUI for Cyberpunk Pixel Art.
+- La Red Games — спрайты кристаллов.
+- Liberation Sans — шрифт интерфейса.
+
+Все сторонние ресурсы используются в соответствии
+с условиями их лицензий.
+
+Папки assets/textures/player/ и assets/textures/ui/
+исключены из Git через .gitignore.
