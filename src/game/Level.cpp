@@ -45,21 +45,29 @@ void Level::setCharacter(CharacterType type) {
     player.setCharacter(type);
 }
 void Level::loadBackground() {
-    if (backgroundLoaded) {
-        return;
+    std::string path = "assets/textures/backgrounds/";
+
+    // Выбор фона в зависимости от номера уровня
+    if (levelNumber <= 2) {
+        backgroundLoaded =
+            backgroundTextures[0].loadFromFile(path + "city1/far-buildings.png") &&
+            backgroundTextures[1].loadFromFile(path + "city1/back-buildings.png") &&
+            backgroundTextures[2].loadFromFile(path + "city1/foreground.png");
+    }
+    else if (levelNumber == 3) {
+        backgroundLoaded =
+            backgroundTextures[0].loadFromFile(path + "city2/back.png") &&
+            backgroundTextures[1].loadFromFile(path + "city2/buildings.png") &&
+            backgroundTextures[2].loadFromFile(path + "city2/front.png");
+    }
+    else {
+        backgroundLoaded =
+            backgroundTextures[0].loadFromFile(path + "city3/back.png") &&
+            backgroundTextures[1].loadFromFile(path + "city3/middle.png") &&
+            backgroundTextures[2].loadFromFile(path + "city3/foreground.png");
     }
 
-    backgroundLoaded =
-        backgroundTextures[0].loadFromFile(
-            "assets/textures/backgrounds/city1/far-buildings.png"
-        ) &&
-        backgroundTextures[1].loadFromFile(
-            "assets/textures/backgrounds/city1/back-buildings.png"
-        ) &&
-        backgroundTextures[2].loadFromFile(
-            "assets/textures/backgrounds/city1/foreground.png"
-        );
-
+    // Сохраняем чёткость пиксельной графики
     for (auto& texture : backgroundTextures) {
         texture.setSmooth(false);
     }
@@ -742,6 +750,7 @@ bool Level::isCompleted() const {
 bool Level::isMathTaskOpen() const {
     return mathTaskOpen;
 }
+// Отрисовка заднего фона
 void Level::drawBackground(sf::RenderTarget& target) const {
     if (!backgroundLoaded) {
         return;
@@ -749,19 +758,39 @@ void Level::drawBackground(sf::RenderTarget& target) const {
 
     for (const auto& texture : backgroundTextures) {
         sf::Sprite sprite(texture);
-
         sf::Vector2u textureSize = texture.getSize();
 
-        float scale = static_cast<float>(Config::WINDOW_WIDTH)
-                    / textureSize.x;
+        if (levelNumber <= 2) {
+            float scale = static_cast<float>(Config::WINDOW_WIDTH)
+                        / textureSize.x;
 
-        sprite.setScale({scale, scale});
+            sprite.setScale({scale, scale});
+            sprite.setPosition({
+                0.f,
+                650.f - textureSize.y * scale
+            });
 
-        sprite.setPosition({
-            0.f,
-            650.f - textureSize.y * scale
-        });
+            target.draw(sprite);
+        }
+        else if (levelNumber == 3) {
+            sprite.setScale({
+                static_cast<float>(Config::WINDOW_WIDTH) / textureSize.x,
+                650.f / textureSize.y
+            });
 
-        target.draw(sprite);
+            sprite.setPosition({0.f, 0.f});
+            target.draw(sprite);
+        }
+        else {
+            float scale = 650.f / textureSize.y;
+            float width = textureSize.x * scale;
+
+            sprite.setScale({scale, scale});
+
+            for (float x = 0.f; x < Config::WINDOW_WIDTH; x += width) {
+                sprite.setPosition({x, 0.f});
+                target.draw(sprite);
+            }
+        }
     }
 }
