@@ -681,6 +681,33 @@ void HUD::draw(
     );
 
     // Математическое задание
+    if (level.isDoorMessageVisible()) {
+    drawRectangle(
+        target,
+        290.f, 205.f,
+        700.f, 65.f,
+        sf::Color(90, 20, 35, 230)
+    );
+
+    sf::Text message(
+        font,
+        L"Сначала решите все математические задачи!",
+        24
+    );
+
+    message.setFillColor(sf::Color::White);
+
+    auto bounds = message.getLocalBounds();
+
+    message.setOrigin({
+        bounds.position.x + bounds.size.x / 2.f,
+        bounds.position.y + bounds.size.y / 2.f
+    });
+
+    message.setPosition({640.f, 237.5f});
+
+    target.draw(message);
+}
     if (level.isMathTaskOpen()) {
         drawMathTask(target, level);
     }
@@ -712,7 +739,10 @@ void HUD::drawMathTask(
     drawCenteredText(
         target,
         font,
-        "MATH TASK",
+        "MATH TASK " +
+    std::to_string(level.getSolvedTasks() + 1) +
+    "/" +
+    std::to_string(level.getTotalTasks()),
         40,
         640.f, 175.f,
         Neon
@@ -751,7 +781,33 @@ void HUD::drawMathTask(
             sf::Color::White
         );
     }
+    if (level.getAttemptsLeft() == 1) {
+    drawRectangle(
+        target,
+        290.f, 475.f,
+        700.f, 60.f,
+        sf::Color(90, 20, 35, 230)
+    );
 
+    sf::Text warning(
+        font,
+        L"Ответ неверный! Осталась 1 попытка",
+        24
+    );
+
+    warning.setFillColor(sf::Color::White);
+
+    auto bounds = warning.getLocalBounds();
+
+    warning.setOrigin({
+        bounds.position.x + bounds.size.x / 2.f,
+        bounds.position.y + bounds.size.y / 2.f
+    });
+
+    warning.setPosition({640.f, 505.f});
+
+    target.draw(warning);
+}
     // Подсказка по управлению
     drawCenteredText(
         target,

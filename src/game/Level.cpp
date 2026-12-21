@@ -26,6 +26,10 @@ void Level::load(int levelNumber, Difficulty difficulty) {
     stars = 0;
 
     taskSolved = false;
+    totalTasks = levelNumber;
+    solvedTasks = 0;
+    attemptsLeft = 2;
+    doorMessageVisible = false;
     completed = false;
     mathTaskOpen = false;
     paused = false;
@@ -387,9 +391,9 @@ void Level::update(float deltaTime) {
     }
 
     if (restartRequested) {
-        restart();
         return;
     }
+    
 
     deltaTime = std::clamp(deltaTime, 0.f, 0.02f);
 
@@ -454,7 +458,6 @@ void Level::update(float deltaTime) {
     }
 
     if (restartRequested) {
-        restart();
         return;
     }
 
@@ -647,6 +650,8 @@ void Level::damagePlayer() {
     }
     else {
         restartRequested = true;
+        mathTaskOpen = false;
+        timer.pause();
     }
 }
 
@@ -665,14 +670,31 @@ void Level::closeMathTask() {
 
 // Проверка ответа
 bool Level::submitAnswer(int answer) {
-    if (!mathTaskOpen || !mathTask) {
+    if (!mathTaskOpen || !mathTask || restartRequested) {
         return false;
     }
 
     if (mathTask->checkAnswer(answer)) {
-        taskSolved = true;
-        mathTaskOpen = false;
+        solvedTasks++;
+        attemptsLeft = 2;
+
+        if (solvedTasks >= totalTasks) {
+            taskSolved = true;
+            mathTaskOpen = false;
+        }
+        else {
+            createMathTask();
+        }
+
         return true;
+    }
+
+    attemptsLeft--;
+
+    if (attemptsLeft <= 0) {
+        mathTaskOpen = false;
+        restartRequested = true;
+        timer.pause();
     }
 
     return false;
@@ -680,6 +702,11 @@ bool Level::submitAnswer(int answer) {
 
 // Проверка условий прохождения
 void Level::tryFinish() {
+    if (!taskSolved) {
+        doorMessageVisible = true;
+        doorMessageClock.restart();
+        return;
+    }
     stars = levelRules.calculateStars(
         collectedCoins == totalCoins,
         taskSolved,

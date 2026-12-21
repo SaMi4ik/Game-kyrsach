@@ -7,6 +7,8 @@
 #include "game/HUD.h"
 #include "common/Difficulty.h"
 #include "common/CharacterType.h"
+#include <SFML/Audio.hpp>
+#include <optional>
 
 enum class GameState {
     Intro,
@@ -47,6 +49,8 @@ private:
     void restartLevel();
 
     void handleMenuInput(const sf::Event& event);
+    sf::SoundBuffer clickBuffer;
+    std::optional<sf::Sound> clickSound;
 
 public:
     Game();

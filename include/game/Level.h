@@ -43,6 +43,11 @@ private:
     float timeLimit = 0.f;
     int stars = 0;
 
+    int totalTasks = 1;
+    int solvedTasks = 0;
+    int attemptsLeft = 2;
+    sf::Clock doorMessageClock;
+    bool doorMessageVisible = false;
     bool taskSolved = false;
     bool completed = false;
     bool mathTaskOpen = false;
@@ -88,5 +93,24 @@ public:
 
     bool isTaskSolved() const;
     bool isCompleted() const;
+    
     bool isMathTaskOpen() const;
+    int getAttemptsLeft() const {
+        return attemptsLeft;
+    }
+    int getTotalTasks() const {
+        return totalTasks;
+    }
+
+    int getSolvedTasks() const {
+        return solvedTasks;
+    }
+    bool isFailed() const {
+        return restartRequested;
+    }
+    bool isDoorMessageVisible() const {
+        return doorMessageVisible &&
+           !taskSolved &&
+           doorMessageClock.getElapsedTime().asSeconds() < 3.f;
+}
 };

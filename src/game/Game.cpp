@@ -9,6 +9,10 @@ Game::Game()
              "Math Platformer") {
     window.setFramerateLimit(60);
     window.setKeyRepeatEnabled(false);
+    if (clickBuffer.loadFromFile("assets/sounds/effects/click.wav")) {
+    clickSound.emplace(clickBuffer);
+    clickSound->setVolume(60.f);
+}
 }
 
 // Основной игровой цикл
@@ -51,7 +55,13 @@ void Game::processEvents() {
             }
         }
         else {
+            auto previousState = state;
+
             handleMenuInput(*event);
+
+            if ((state != previousState || !window.isOpen()) && clickSound) {
+                clickSound->play();
+            }
         }
     }
 }
@@ -74,7 +84,7 @@ void Game::update(float deltaTime) {
     if (state == GameState::Playing) {
         level.update(deltaTime);
 
-        if (level.isCompleted()) {
+        if (level.isCompleted() || level.isFailed()) {
             state = GameState::Results;
         }
     }

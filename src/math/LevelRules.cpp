@@ -28,14 +28,14 @@ bool LevelRules::canPass(
     if (levelNumber < 1 || levelNumber > Config::LEVEL_COUNT)
         return false;
 
+    // Математика обязательна на всех уровнях
+    if (!taskSolved)
+        return false;
+
+    // Первый уровень обучающий
     if (levelNumber == 1)
         return true;
 
-    if (stars < Config::STARS_TO_PASS)
-        return false;
-
-    if (levelNumber == Config::LEVEL_COUNT && !taskSolved)
-        return false;
-
-    return true;
+    // На остальных уровнях необходимо минимум 2 звезды
+    return stars >= Config::STARS_TO_PASS;
 }
