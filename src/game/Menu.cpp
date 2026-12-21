@@ -11,6 +11,27 @@ namespace {
     const sf::Color Gold(255, 215, 70);
     const sf::Color LightText(220, 235, 245);
 
+    // Центрирование Unicode-текста (в том числе кириллицы)
+    void drawStoryText(
+        sf::RenderTarget& target,
+        const sf::Font& font,
+        const sf::String& text,
+        unsigned int size,
+        float x,
+        float y,
+        sf::Color color
+    ) {
+        sf::Text label(font, text, size);
+        const sf::FloatRect bounds = label.getLocalBounds();
+        label.setOrigin({
+            bounds.position.x + bounds.size.x / 2.f,
+            bounds.position.y + bounds.size.y / 2.f
+        });
+        label.setPosition({x, y});
+        label.setFillColor(color);
+        target.draw(label);
+    }
+
     // Отрисовка текстуры заданного размера
     void drawTexture(
         sf::RenderTarget& target,
@@ -619,31 +640,141 @@ void Menu::drawResults(
     );
 }
 
+// Текст сюжетного вступления. UTF-32 хранит русские буквы целиком.
+const sf::String& Menu::introStory() {
+    static const sf::String story(
+        U"2084 год. Нейрополис - технологический мегаполис будущего\n"
+        U"некогда считавшийся вершиной человеческого прогресса.\n"
+        U"Теперь город полностью захвачен искусственным интеллектом.\n\n"
+        U"Четыре района изолированы. Порталы защищены математическими шифрами.\n"
+        U"Ты - хакер, бросивший вызов системе. Собирай кристаллы данных,\n"
+        U"обходи ловушки и решай задачи в терминалах, чтобы открыть путь.\n\n"
+        U"Четыре района. Одна миссия.\n"
+        U"Доберись до центрального ядра и верни Нейрополису свободу."
+    );
+    return story;
+}
+
+// Сюжетный экран перед главным меню
+void Menu::drawIntro(
+    sf::RenderTarget& target,
+    std::size_t visibleCharacters,
+    bool cursorVisible
+) const {
+    drawBackground(target);
+    drawPanel(target, 105.f, 55.f, 1070.f, 610.f);
+
+    drawStoryText(target, font, U"НЕЙРОПОЛИС / 2084", 21,
+                  640.f, 103.f, Neon);
+    drawStoryText(target, font, U"КОД СВОБОДЫ", 43,
+                  640.f, 153.f, Gold);
+
+    sf::RectangleShape divider({930.f, 2.f});
+    divider.setPosition({175.f, 187.f});
+    divider.setFillColor(Neon);
+    target.draw(divider);
+
+    const sf::String& story = introStory();
+    const std::size_t count = std::min(visibleCharacters, story.getSize());
+    sf::Text label(font, story.substring(0, count), 27);
+    label.setPosition({165.f, 213.f});
+    label.setLineSpacing(1.12f);
+    label.setFillColor(LightText);
+    target.draw(label);
+
+    // Мигающий курсор в конце уже напечатанной части
+    if (cursorVisible) {
+        const sf::Vector2f cursorPosition = label.findCharacterPos(count);
+        sf::RectangleShape cursor({3.f, 27.f});
+        cursor.setPosition({cursorPosition.x + 3.f, cursorPosition.y + 5.f});
+        cursor.setFillColor(Neon);
+        target.draw(cursor);
+    }
+
+    drawStoryText(
+        target, font,
+        count < story.getSize()
+            ? U"ENTER — показать весь текст"
+            : U"ENTER — продолжить",
+        24, 640.f, 594.f, Neon
+    );
+
+    drawStoryText(target, font, U"ESC — пропустить вступление",
+                  20, 640.f, 631.f, LightText);
+}
+
+/// Отображение названия текущего района
+void Menu::drawDistrict(
+    sf::RenderTarget& target,
+    int levelNumber
+) const {
+    static const std::array<sf::String, 4> names = {
+        sf::String(U"Район 1 - Неоновые улицы"),
+        sf::String(U"Район 2 - Красный сектор"),
+        sf::String(U"Район 3 - Технологический район"),
+        sf::String(U"Район 4 - Центральное ядро Нейрополиса")
+    };
+
+    if (levelNumber < 1 ||
+        levelNumber > static_cast<int>(names.size())) {
+        return;
+    }
+
+    sf::RectangleShape banner({640.f, 46.f});
+
+    banner.setPosition({320.f, 105.f});
+    banner.setFillColor(sf::Color(12, 20, 35, 235));
+    banner.setOutlineColor(Neon);
+    banner.setOutlineThickness(1.f);
+
+    target.draw(banner);
+
+    drawStoryText(
+        target,
+        font,
+        names[levelNumber - 1],
+        24,
+        640.f, 128.f,
+        Neon
+    );
+}
 // Финальный экран победы
 void Menu::drawVictory(
     sf::RenderTarget& target
 ) const {
     drawBackground(target);
 
-    drawPanel(target, 330.f, 75.f, 620.f, 570.f);
+    drawPanel(target, 225.f, 75.f, 830.f, 570.f);
 
-    drawCenteredText(
-        target, "VICTORY!",
-        72, 640.f, 190.f, Gold
+    drawStoryText(
+        target, font, U"СИСТЕМА ВЗЛОМАНА", 42,
+        640.f, 165.f, Neon
     );
 
-    drawCenteredText(
-        target, "You completed all levels!",
-        32, 640.f, 300.f, Neon
+    drawStoryText(
+        target, font, U"МИССИЯ ВЫПОЛНЕНА", 47,
+        640.f, 239.f, Gold
     );
 
-    drawCenteredText(
-        target, "Congratulations!",
-        28, 640.f, 370.f, LightText
+    drawStoryText(
+        target, font, U"Все порталы разблокированы.", 29,
+        640.f, 330.f, LightText
     );
 
-    drawButton(
-        target, "ENTER - Main menu",
-        440.f, 480.f
+    drawStoryText(
+        target, font, U"Центральное ядро обезврежено.", 29,
+        640.f, 375.f, LightText
+    );
+
+    drawStoryText(
+        target, font, U"Нейрополис вновь свободен!", 31,
+        640.f, 420.f, Neon
+    );
+
+    drawPanel(target, 400.f, 505.f, 480.f, 76.f);
+
+    drawStoryText(
+        target, font, U"ENTER — Главное меню", 27,
+        640.f, 543.f, LightText
     );
 }

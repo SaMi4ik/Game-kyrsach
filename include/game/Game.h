@@ -1,6 +1,7 @@
 #pragma once
 
 #include <SFML/Graphics.hpp>
+#include <cstddef>
 #include "game/Level.h"
 #include "game/Menu.h"
 #include "game/HUD.h"
@@ -8,6 +9,7 @@
 #include "common/CharacterType.h"
 
 enum class GameState {
+    Intro,
     MainMenu,
     DifficultySelection,
     CharacterSelection,
@@ -26,7 +28,11 @@ private:
     Menu menu;
     HUD hud;
 
-    GameState state = GameState::MainMenu;
+    GameState state = GameState::Intro;
+
+    // Состояние печатающегося вступления
+    float introElapsed = 0.f;
+    std::size_t introVisible = 0;
     Difficulty difficulty = Difficulty::Normal;
     CharacterType characterType = CharacterType::Biker;
 

@@ -4,6 +4,7 @@
 #include <SFML/Graphics.hpp>
 #include <string>
 #include <array>
+#include <cstddef>
 
 class Menu {
 private:
@@ -69,6 +70,16 @@ private:
 
 public:
     Menu();
+
+    static const sf::String& introStory();
+
+    void drawIntro(
+        sf::RenderTarget& target,
+        std::size_t visibleCharacters,
+        bool cursorVisible
+    ) const;
+
+    void drawDistrict(sf::RenderTarget& target, int levelNumber) const;
 
     void drawMain(sf::RenderTarget& target) const;
     void drawDifficulty(sf::RenderTarget& target) const;

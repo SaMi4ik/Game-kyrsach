@@ -1,6 +1,8 @@
 #include "game/Game.h"
 #include "common/Config.h"
 
+#include <algorithm>
+
 Game::Game()
     : window(sf::VideoMode({Config::WINDOW_WIDTH,
                             Config::WINDOW_HEIGHT}),
@@ -56,6 +58,19 @@ void Game::processEvents() {
 
 // Обновление игрового состояния
 void Game::update(float deltaTime) {
+    if (state == GameState::Intro) {
+        introElapsed += std::max(0.f, deltaTime);
+
+        // 40 символов в секунду, независимо от FPS
+        const std::size_t total = Menu::introStory().getSize();
+        if (introVisible < total) {
+            introVisible = static_cast<std::size_t>(
+                std::min(introElapsed * 25.f, static_cast<float>(total))
+            );
+        }
+        return;
+    }
+
     if (state == GameState::Playing) {
         level.update(deltaTime);
 
@@ -70,6 +85,14 @@ void Game::render() {
     window.clear(sf::Color(25, 30, 45));
 
     switch (state) {
+        case GameState::Intro:
+            menu.drawIntro(
+                window,
+                introVisible,
+                static_cast<int>(introElapsed * 2.f) % 2 == 0
+            );
+            break;
+
         case GameState::MainMenu:
             menu.drawMain(window);
             break;
@@ -89,6 +112,11 @@ void Game::render() {
         case GameState::Playing:
             level.draw(window);
             hud.draw(window, level);
+
+            // Постоянное отображение названия района
+            if (!level.isMathTaskOpen()) {
+            menu.drawDistrict(window, currentLevel);
+            }
             break;
 
         case GameState::Paused:
@@ -148,6 +176,22 @@ void Game::handleMenuInput(const sf::Event& event) {
     }
 
     switch (state) {
+        case GameState::Intro:
+            if (key->code == sf::Keyboard::Key::Escape) {
+                state = GameState::MainMenu;
+            }
+            else if (key->code == sf::Keyboard::Key::Enter) {
+                if (introVisible < Menu::introStory().getSize()) {
+                    // Первое нажатие мгновенно раскрывает весь текст
+                    introVisible = Menu::introStory().getSize();
+                }
+                else {
+                    // Второе нажатие открывает обычное главное меню
+                    state = GameState::MainMenu;
+                }
+            }
+            break;
+
         case GameState::MainMenu:
             if (key->code == sf::Keyboard::Key::Num1) {
                 state = GameState::DifficultySelection;
