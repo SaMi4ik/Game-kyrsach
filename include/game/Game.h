@@ -51,6 +51,10 @@ private:
     void handleMenuInput(const sf::Event& event);
     sf::SoundBuffer clickBuffer;
     std::optional<sf::Sound> clickSound;
+    sf::Music menuMusic;
+    sf::Music gameMusic;
+
+    void updateMusic();
 
 public:
     Game();

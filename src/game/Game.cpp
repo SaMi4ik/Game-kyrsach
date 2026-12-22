@@ -7,13 +7,27 @@ Game::Game()
     : window(sf::VideoMode({Config::WINDOW_WIDTH,
                             Config::WINDOW_HEIGHT}),
              "Math Platformer") {
+
     window.setFramerateLimit(60);
     window.setKeyRepeatEnabled(false);
+
     if (clickBuffer.loadFromFile("assets/sounds/effects/click.wav")) {
-    clickSound.emplace(clickBuffer);
-    clickSound->setVolume(60.f);
+        clickSound.emplace(clickBuffer);
+        clickSound->setVolume(60.f);
+    }
+
+    if (menuMusic.openFromFile("assets/sounds/music/Nightwalk.ogg")) {
+        menuMusic.setLooping(true);
+        menuMusic.setVolume(25.f);
+        menuMusic.play();
+    }
+
+    if (gameMusic.openFromFile("assets/sounds/music/minimum.ogg")) {
+        gameMusic.setLooping(true);
+        gameMusic.setVolume(25.f);
+    }
 }
-}
+
 
 // Основной игровой цикл
 void Game::run() {
@@ -29,6 +43,7 @@ void Game::run() {
         }
 
         update(deltaTime);
+        updateMusic();
         render();
     }
 }
@@ -294,5 +309,26 @@ void Game::handleMenuInput(const sf::Event& event) {
 
         case GameState::Playing:
             break;
+    }
+}
+
+void Game::updateMusic() {
+    bool inGame = state == GameState::Playing ||
+                  state == GameState::Paused ||
+                  state == GameState::Results;
+
+    if (inGame) {
+        menuMusic.stop();
+
+        if (gameMusic.getStatus() != sf::SoundSource::Status::Playing) {
+            gameMusic.play();
+        }
+    }
+    else {
+        gameMusic.stop();
+
+        if (menuMusic.getStatus() != sf::SoundSource::Status::Playing) {
+            menuMusic.play();
+        }
     }
 }
