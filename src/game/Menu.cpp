@@ -201,7 +201,8 @@ void Menu::drawText(
     float y,
     sf::Color color
 ) const {
-    sf::Text label(font, text, size);
+    // Преобразуем UTF-8 в Unicode для корректного отображения кириллицы.
+    sf::Text label(font, sf::String::fromUtf8(text.begin(), text.end()), size);
 
     label.setPosition({x, y});
     label.setFillColor(color);
@@ -218,7 +219,8 @@ void Menu::drawCenteredText(
     float y,
     sf::Color color
 ) const {
-    sf::Text label(font, text, size);
+    // Преобразуем UTF-8 в Unicode для корректного отображения кириллицы.
+    sf::Text label(font, sf::String::fromUtf8(text.begin(), text.end()), size);
 
     sf::FloatRect bounds = label.getLocalBounds();
 
@@ -416,21 +418,21 @@ void Menu::drawMain(
     drawPanel(target, 330.f, 55.f, 620.f, 610.f);
 
     drawCenteredText(
-        target, "MATH PLATFORMER",
+        target, u8"НЕЙРОПОЛИС",
         52, 640.f, 125.f, Neon
     );
 
     drawCenteredText(
-        target, "Educational adventure",
+        target, u8"Код свободы",
         24, 640.f, 185.f, LightText
     );
 
-    drawButton(target, "1. Play", 440.f, 250.f);
-    drawButton(target, "2. Rules", 440.f, 340.f);
-    drawButton(target, "3. Exit", 440.f, 430.f);
+    drawButton(target, u8"1. Играть", 440.f, 250.f);
+    drawButton(target, u8"2. Правила", 440.f, 340.f);
+    drawButton(target, u8"3. Выход", 440.f, 430.f);
 
     drawCenteredText(
-        target, "Press 1, 2 or 3",
+        target, u8"Нажмите 1, 2 или 3",
         20, 640.f, 610.f, Neon
     );
 }
@@ -444,16 +446,16 @@ void Menu::drawDifficulty(
     drawPanel(target, 330.f, 55.f, 620.f, 610.f);
 
     drawCenteredText(
-        target, "SELECT DIFFICULTY",
-        48, 640.f, 135.f, Neon
+        target, u8"ВЫБОР СЛОЖНОСТИ",
+        42, 640.f, 135.f, Neon
     );
 
-    drawButton(target, "1. Easy", 440.f, 250.f);
-    drawButton(target, "2. Normal", 440.f, 340.f);
-    drawButton(target, "3. Hard", 440.f, 430.f);
+    drawButton(target, u8"1. Лёгкая", 440.f, 250.f);
+    drawButton(target, u8"2. Обычная", 440.f, 340.f);
+    drawButton(target, u8"3. Сложная", 440.f, 430.f);
 
     drawCenteredText(
-        target, "ESC - Back",
+        target, u8"ESC — Назад",
         22, 640.f, 610.f, LightText
     );
 }
@@ -465,14 +467,14 @@ void Menu::drawCharacterSelection(
     drawBackground(target);
 
     drawCenteredText(
-        target, "SELECT CHARACTER",
+        target, u8"ВЫБОР ПЕРСОНАЖА",
         52, 640.f, 110.f, Neon
     );
 
     std::string names[] = {
-        "1. Biker",
-        "2. Punk",
-        "3. Cyborg"
+        u8"1. Байкер",
+        u8"2. Панк",
+        u8"3. Киборг"
     };
 
     for (int i = 0; i < 3; i++) {
@@ -497,12 +499,12 @@ void Menu::drawCharacterSelection(
     }
 
     drawCenteredText(
-        target, "Press 1, 2 or 3 to select",
+        target, u8"Для выбора нажмите 1, 2 или 3",
         24, 640.f, 605.f, LightText
     );
 
     drawCenteredText(
-        target, "ESC - Back",
+        target, u8"ESC — Назад",
         20, 640.f, 650.f, LightText
     );
 }
@@ -516,16 +518,16 @@ void Menu::drawPause(
     drawPanel(target, 330.f, 55.f, 620.f, 610.f);
 
     drawCenteredText(
-        target, "PAUSE",
+        target, u8"ПАУЗА",
         52, 640.f, 135.f, Neon
     );
 
-    drawButton(target, "1. Continue", 440.f, 250.f);
-    drawButton(target, "2. Restart level", 440.f, 340.f);
-    drawButton(target, "3. Main menu", 440.f, 430.f);
+    drawButton(target, u8"1. Продолжить", 440.f, 250.f);
+    drawButton(target, u8"2. Начать заново", 440.f, 340.f);
+    drawButton(target, u8"3. Главное меню", 440.f, 430.f);
 
     drawCenteredText(
-        target, "ESC - Continue",
+        target, u8"ESC — Продолжить",
         22, 640.f, 610.f, LightText
     );
 }
@@ -539,57 +541,69 @@ void Menu::drawRules(
     drawPanel(target, 65.f, 25.f, 1150.f, 670.f);
 
     drawCenteredText(
-        target, "GAME RULES",
+        target, u8"ПРАВИЛА ИГРЫ",
         48, 640.f, 85.f, Neon
     );
 
-    drawText(target, "Controls:",
+    drawText(target, u8"Управление:",
         30, 120.f, 140.f, Neon);
 
-    drawText(target, "A / D or arrows - Move",
+    drawText(target, u8"A / D или стрелки — движение",
         24, 120.f, 190.f);
 
-    drawText(target, "SPACE / W / UP - Jump",
+    drawText(target, u8"Пробел / W / ↑ — прыжок",
         24, 120.f, 230.f);
 
-    drawText(target, "E - Interact",
+    drawText(target, u8"E — Взаимодействие",
         24, 120.f, 270.f);
 
-    drawText(target, "ESC - Pause",
+    drawText(target, u8"ESC — Пауза",
         24, 120.f, 310.f);
 
-    drawText(target, "Level objectives:",
+    drawText(target, u8"Цели уровня:",
         30, 650.f, 140.f, Gold);
 
-    drawText(target, "Collect all crystals - 1 star",
+    drawText(target, u8"Все кристаллы — 1 звезда",
         24, 650.f, 190.f);
 
-    drawText(target, "Solve the math task - 1 star",
+    drawText(target, u8"Все задачи — 1 звезда",
         24, 650.f, 230.f);
 
-    drawText(target, "Meet the time limit - 1 star",
+    drawText(target, u8"Уложиться во время — 1 звезда",
         24, 650.f, 270.f);
 
     drawText(
         target,
-        "Levels 2-4 require at least 2 stars.",
+        u8"Для прохождения уровней 2–4 нужно не менее 2 звёзд.",
         24, 120.f, 400.f
     );
 
     drawText(
         target,
-        "The math task is mandatory on the final level.",
+        u8"Решение всех задач обязательно на каждом уровне.",
         24, 120.f, 440.f
     );
 
     drawText(
         target,
-        "You have 3 lives on each level.",
+        u8"На каждом уровне у вас 3 жизни.",
         24, 120.f, 480.f
     );
 
+    drawText(
+        target,
+        u8"На одну задачу даётся 2 попытки. Количество задач равно номеру уровня.",
+        24, 120.f, 520.f
+    );
+
+    drawText(
+        target,
+        u8"При потере всех жизней или двух ошибках в одной задаче — поражение.",
+        24, 120.f, 560.f
+    );
+
     drawCenteredText(
-        target, "ESC / ENTER - Back",
+        target, u8"ESC / ENTER — Назад",
         22, 640.f, 635.f, Neon
     );
 }
@@ -606,14 +620,14 @@ void Menu::drawResults(
 
     if (passed) {
         drawCenteredText(
-            target, "LEVEL COMPLETED",
-            48, 640.f, 105.f,
+            target, u8"УРОВЕНЬ ПРОЙДЕН",
+            44, 640.f, 105.f,
             sf::Color(100, 235, 150)
         );
     }
     else {
         drawCenteredText(
-            target, "LEVEL FAILED",
+            target, u8"ВЫ ПРОИГРАЛИ",
             48, 640.f, 105.f,
             sf::Color(255, 85, 100)
         );
@@ -621,22 +635,22 @@ void Menu::drawResults(
 
     drawCenteredText(
         target,
-        "Stars: " + std::to_string(stars) + " / 3",
+        u8"Звёзды: " + std::to_string(stars) + " / 3",
         40, 640.f, 205.f, Gold
     );
 
     if (passed) {
         drawButton(
-            target, "1. Continue", 440.f, 280.f
+            target, u8"1. Продолжить", 440.f, 280.f
         );
     }
 
     drawButton(
-        target, "2. Replay level", 440.f, 370.f
+        target, u8"2. Заново", 440.f, 370.f
     );
 
     drawButton(
-        target, "3. Main menu", 440.f, 460.f
+        target, u8"3. Главное меню", 440.f, 460.f
     );
 }
 

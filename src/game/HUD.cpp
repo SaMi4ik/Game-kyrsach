@@ -194,7 +194,7 @@ namespace {
         sf::Color color,
         float maxWidth = 0.f
     ) {
-        sf::Text label(font, text, size);
+        sf::Text label(font, sf::String::fromUtf8(text.begin(), text.end()), size);
 
         // Масштабирование длинного текста
         while (maxWidth > 0.f &&
@@ -470,7 +470,7 @@ void HUD::drawText(
     float y,
     sf::Color color
 ) const {
-    sf::Text label(font, text, size);
+    sf::Text label(font, sf::String::fromUtf8(text.begin(), text.end()), size);
 
     label.setPosition({x, y});
     label.setFillColor(color);
@@ -519,7 +519,7 @@ void HUD::draw(
     // Номер уровня
     drawText(
         target,
-        "Level: " +
+        u8"Уровень: " +
         std::to_string(level.getLevelNumber()) +
         " / " +
         std::to_string(Config::LEVEL_COUNT),
@@ -530,8 +530,8 @@ void HUD::draw(
     drawText(
         target,
         level.isTaskSolved()
-            ? "Math: Solved"
-            : "Math: Not solved",
+            ? u8"Задачи: решены"
+            : u8"Задачи: не решены",
         20, 25.f, 52.f,
         level.isTaskSolved()
             ? Green
@@ -554,7 +554,7 @@ void HUD::draw(
     // Количество жизней
     drawText(
         target,
-        "Lives: " +
+        u8"Жизни: " +
         std::to_string(level.getLives()) +
         " / " +
         std::to_string(Config::MAX_LIVES),
@@ -582,21 +582,21 @@ void HUD::draw(
     // Количество кристаллов
     drawText(
         target,
-        "Crystals: " +
+        u8"Кристаллы: " +
         std::to_string(level.getCollectedCoins()) +
         " / " +
         std::to_string(level.getTotalCoins()),
-        22, 565.f, 10.f,
+        20, 565.f, 10.f,
         Gold
     );
 
     // Количество звёзд
     drawText(
         target,
-        "Stars: " +
+        u8"Звёзды: " +
         std::to_string(level.getStars()) +
         " / 3",
-        20, 535.f, 52.f, Gold
+        19, 535.f, 52.f, Gold
     );
 
     // Графическое отображение звёзд
@@ -628,14 +628,14 @@ void HUD::draw(
 
     drawText(
         target,
-        "Time: " +
+        u8"Время: " +
         timeText.str() +
         " / " +
         std::to_string(
             static_cast<int>(timeLimit)
         ) +
-        " s",
-        21, 805.f, 10.f,
+        u8" с",
+        20, 805.f, 10.f,
         elapsedTime > timeLimit
             ? Red
             : sf::Color::White
@@ -675,8 +675,8 @@ void HUD::draw(
 
     drawText(
         target,
-        "ESC - Pause",
-        22, 1100.f, 30.f,
+        u8"ESC — Пауза",
+        21, 1100.f, 30.f,
         Neon
     );
 
@@ -739,7 +739,7 @@ void HUD::drawMathTask(
     drawCenteredText(
         target,
         font,
-        "MATH TASK " +
+        u8"ЗАДАЧА " +
     std::to_string(level.getSolvedTasks() + 1) +
     "/" +
     std::to_string(level.getTotalTasks()),
@@ -812,7 +812,7 @@ void HUD::drawMathTask(
     drawCenteredText(
         target,
         font,
-        "Press 1-4 to answer. ESC - Close",
+        u8"1–4 — выбрать ответ. ESC — закрыть",
         22,
         640.f, 555.f,
         Neon
